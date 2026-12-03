@@ -1,0 +1,75 @@
+@startuml
+hide empty members
+
+interface TextStore {
+  +SaveText(path string): error
+  +LoadText(path string): error
+}
+interface BinaryStore {
+  +SaveBin(path string): error
+  +LoadBin(path string): error
+}
+class "Array[T]" as Array {
+  -data: []T
+  +Push(value T)
+  +Insert(index int, value T): error
+  +Get(index int): (T, error)
+  +Delete(index int): error
+}
+class "ForwardList[T]" as ForwardList {
+  -head: *forwardNode[T]
+  -tail: *forwardNode[T]
+  +PushFront(value T)
+  +PushBack(value T)
+  +PopFront(): (T, bool)
+  +PopBack(): (T, bool)
+}
+class "List[T]" as List {
+  -head: *listNode[T]
+  -tail: *listNode[T]
+  +PushFront(value T)
+  +PushBack(value T)
+  +PopFront(): (T, bool)
+  +PopBack(): (T, bool)
+}
+class "Stack[T]" as Stack {
+  -data: []T
+  +Push(value T)
+  +Pop(): (T, bool)
+  +Top(): (T, bool)
+}
+class "Queue[T]" as Queue {
+  -head: *forwardNode[T]
+  -tail: *forwardNode[T]
+  +Push(value T)
+  +Pop(): (T, bool)
+  +Front(): (T, bool)
+}
+class HashTable {
+  -buckets: []*hashNode
+  +Put(key string, value string): bool
+  +Find(key string): (string, bool)
+  +Delete(key string): bool
+}
+class CompleteBinaryTree {
+  -root: *treeNode
+  +Insert(value int)
+  +Find(value int): bool
+  +IsComplete(): bool
+}
+TextStore <|.. Array
+TextStore <|.. ForwardList
+TextStore <|.. List
+TextStore <|.. Stack
+TextStore <|.. Queue
+TextStore <|.. HashTable
+TextStore <|.. CompleteBinaryTree
+BinaryStore <|.. Array
+BinaryStore <|.. ForwardList
+BinaryStore <|.. List
+BinaryStore <|.. Stack
+BinaryStore <|.. Queue
+BinaryStore <|.. HashTable
+BinaryStore <|.. CompleteBinaryTree
+@enduml
+

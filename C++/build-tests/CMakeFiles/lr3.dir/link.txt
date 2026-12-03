@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/lr3.dir/link.d CMakeFiles/lr3.dir/main.cpp.o CMakeFiles/lr3.dir/include/adt/tree.cpp.o CMakeFiles/lr3.dir/include/adt/binary_serialization.cpp.o -o lr3

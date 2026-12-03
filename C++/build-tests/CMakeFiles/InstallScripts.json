@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/selyakin/LR3/C++/build-tests/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
