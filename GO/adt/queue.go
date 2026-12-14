@@ -1,5 +1,10 @@
 package adt
 
+type forwardNode[T any] struct {
+	value T
+	next  *forwardNode[T]
+}
+
 type Queue[T any] struct {
 	head *forwardNode[T]
 	tail *forwardNode[T]

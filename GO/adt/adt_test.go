@@ -1,6 +1,7 @@
 package adt
 
 import (
+	"bytes"
 	"fmt"
 	"testing"
 
@@ -99,6 +100,82 @@ func TestLists(t *testing.T) {
 			require.Empty(t, l.Values())
 		})
 	}
+}
+
+func TestForwardListNodeOperations(t *testing.T) {
+	var list, other ForwardList[int]
+	require.True(t, list.Empty())
+	require.Nil(t, list.Head())
+	list.PushBack(2)
+	anchor := list.Find(2)
+	require.Same(t, list.Head(), anchor)
+	require.True(t, list.InsertBefore(anchor, 1))
+	require.True(t, list.InsertAfter(anchor, 3))
+	require.Equal(t, []int{1, 2, 3}, list.Values())
+
+	stale := anchor.Next()
+	value, ok := list.RemoveAfter(anchor)
+	require.True(t, ok)
+	require.Equal(t, 3, value)
+	value, ok = list.RemoveBefore(anchor)
+	require.True(t, ok)
+	require.Equal(t, 1, value)
+	require.False(t, list.InsertAfter(stale, 4))
+	_, ok = list.RemoveBefore(anchor)
+	require.False(t, ok)
+
+	cloned := list.Clone()
+	cloned.Head().SetValue(7)
+	require.Equal(t, 2, anchor.Value())
+	other.PushBack(9)
+	require.False(t, list.InsertBefore(other.Head(), 0))
+	list.Swap(&other)
+	require.Equal(t, []int{9}, list.Values())
+	require.True(t, other.InsertAfter(anchor, 4))
+	require.Equal(t, 2, other.Len())
+	var out bytes.Buffer
+	require.NoError(t, other.Print(&out))
+	require.Equal(t, "SLL: 2 4 \n", out.String())
+}
+
+func TestListNodeOperations(t *testing.T) {
+	var list, other List[int]
+	require.True(t, list.Empty())
+	require.Nil(t, list.Tail())
+	list.PushBack(2)
+	anchor := list.Find(2)
+	require.True(t, list.InsertBefore(anchor, 1))
+	require.True(t, list.InsertAfter(anchor, 3))
+	require.Same(t, anchor, list.Head().Next())
+	require.Same(t, anchor, list.Tail().Prev())
+	require.Equal(t, []int{1, 2, 3}, list.Values())
+
+	stale := list.Head()
+	value, ok := list.RemoveBefore(anchor)
+	require.True(t, ok)
+	require.Equal(t, 1, value)
+	value, ok = list.RemoveAfter(anchor)
+	require.True(t, ok)
+	require.Equal(t, 3, value)
+	require.Same(t, list.Head(), list.Tail())
+	require.Nil(t, anchor.Prev())
+	require.Nil(t, anchor.Next())
+	require.False(t, list.InsertAfter(stale, 4))
+	_, ok = list.RemoveAfter(anchor)
+	require.False(t, ok)
+
+	cloned := list.Clone()
+	cloned.Tail().SetValue(7)
+	require.Equal(t, 2, anchor.Value())
+	other.PushBack(9)
+	require.False(t, list.InsertBefore(other.Tail(), 0))
+	list.Swap(&other)
+	require.Equal(t, []int{9}, list.Values())
+	require.True(t, other.InsertBefore(anchor, 4))
+	require.Equal(t, 2, other.Len())
+	var out bytes.Buffer
+	require.NoError(t, other.Print(&out))
+	require.Equal(t, "DLL: 4 2 \n", out.String())
 }
 
 func TestStackLIFO(t *testing.T) {
