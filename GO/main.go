@@ -23,9 +23,11 @@ func runDemo(directory string) error {
 	fmt.Println("ForwardList:", forward.Values())
 
 	var list adt.List[string]
-	list.PushFront("last")
-	list.PushFront("first")
-	fmt.Println("List:", list.Values())
+	list.AddFront("last")
+	list.AddFront("first")
+	if err := list.Print(os.Stdout); err != nil {
+		return err
+	}
 
 	var stack adt.Stack[int]
 	stack.Push(2)
