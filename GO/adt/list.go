@@ -20,16 +20,15 @@ type List[T comparable] struct {
 	size int
 }
 
-func (l *List[T]) Len() int           { return l.size }
-func (l *List[T]) Empty() bool        { return l.head == nil }
-func (l *List[T]) Head() *ListNode[T] { return l.head }
-func (l *List[T]) Tail() *ListNode[T] { return l.tail }
+func (l *List[T]) IsEmpty() bool         { return l.head == nil }
+func (l *List[T]) GetHead() *ListNode[T] { return l.head }
+func (l *List[T]) GetTail() *ListNode[T] { return l.tail }
 
-func (l *List[T]) PushFront(value T) {
+func (l *List[T]) AddFront(value T) {
 	l.insertBetween(nil, l.head, value)
 }
 
-func (l *List[T]) PushBack(value T) {
+func (l *List[T]) AddBack(value T) {
 	l.insertBetween(l.tail, nil, value)
 }
 
@@ -57,7 +56,7 @@ func (l *List[T]) hasNode(target *ListNode[T]) bool {
 	return false
 }
 
-func (l *List[T]) InsertBefore(node *ListNode[T], value T) bool {
+func (l *List[T]) AddPre(node *ListNode[T], value T) bool {
 	if !l.hasNode(node) {
 		return false
 	}
@@ -65,7 +64,7 @@ func (l *List[T]) InsertBefore(node *ListNode[T], value T) bool {
 	return true
 }
 
-func (l *List[T]) InsertAfter(node *ListNode[T], value T) bool {
+func (l *List[T]) AddPost(node *ListNode[T], value T) bool {
 	if !l.hasNode(node) {
 		return false
 	}
@@ -94,15 +93,15 @@ func (l *List[T]) unlink(node *ListNode[T]) (T, bool) {
 	return node.value, true
 }
 
-func (l *List[T]) PopFront() (T, bool) {
+func (l *List[T]) RemoveFront() (T, bool) {
 	return l.unlink(l.head)
 }
 
-func (l *List[T]) PopBack() (T, bool) {
+func (l *List[T]) RemoveBack() (T, bool) {
 	return l.unlink(l.tail)
 }
 
-func (l *List[T]) RemoveBefore(node *ListNode[T]) (T, bool) {
+func (l *List[T]) RemovePre(node *ListNode[T]) (T, bool) {
 	if !l.hasNode(node) {
 		var zero T
 		return zero, false
@@ -110,7 +109,7 @@ func (l *List[T]) RemoveBefore(node *ListNode[T]) (T, bool) {
 	return l.unlink(node.prev)
 }
 
-func (l *List[T]) RemoveAfter(node *ListNode[T]) (T, bool) {
+func (l *List[T]) RemovePost(node *ListNode[T]) (T, bool) {
 	if !l.hasNode(node) {
 		var zero T
 		return zero, false
@@ -127,7 +126,7 @@ func (l *List[T]) Find(value T) *ListNode[T] {
 	return nil
 }
 
-func (l *List[T]) Contains(value T) bool { return l.Find(value) != nil }
+func (l *List[T]) Contain(value T) bool { return l.Find(value) != nil }
 
 func (l *List[T]) RemoveByValue(value T) int {
 	removed := 0
@@ -142,7 +141,7 @@ func (l *List[T]) RemoveByValue(value T) int {
 	return removed
 }
 
-func (l *List[T]) Values() []T {
+func (l *List[T]) values() []T {
 	values := make([]T, 0, l.size)
 	for node := l.head; node != nil; node = node.next {
 		values = append(values, node.value)
@@ -156,7 +155,7 @@ func (l *List[T]) Clear() { *l = List[T]{} }
 func (l *List[T]) Clone() *List[T] {
 	cloned := new(List[T])
 	for node := l.head; node != nil; node = node.next {
-		cloned.PushBack(node.value)
+		cloned.AddBack(node.value)
 	}
 	return cloned
 }
@@ -169,5 +168,5 @@ func (l *List[T]) Swap(other *List[T]) {
 }
 
 func (l *List[T]) Print(out io.Writer) error {
-	return printList(out, "DLL:", l.Values())
+	return printList(out, "DLL:", l.values())
 }

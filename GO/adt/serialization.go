@@ -172,7 +172,7 @@ func (l *ForwardList[T]) loadValues(path string, read func(string, string) ([]T,
 }
 
 func (l *List[T]) SaveText(path string) error {
-	return saveText(path, "list", l.Values())
+	return saveText(path, "list", l.values())
 }
 
 func (l *List[T]) LoadText(path string) error {
@@ -180,7 +180,7 @@ func (l *List[T]) LoadText(path string) error {
 }
 
 func (l *List[T]) SaveBin(path string) error {
-	return saveBinary(path, "list", l.Values())
+	return saveBinary(path, "list", l.values())
 }
 
 func (l *List[T]) LoadBin(path string) error {
@@ -194,7 +194,7 @@ func (l *List[T]) loadValues(path string, read func(string, string) ([]T, error)
 	}
 	var restored List[T]
 	for _, value := range values {
-		restored.PushBack(value)
+		restored.AddBack(value)
 	}
 	*l = restored
 	return nil

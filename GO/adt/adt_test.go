@@ -41,65 +41,82 @@ func TestArray(t *testing.T) {
 	require.Zero(t, array.Len())
 }
 
-type stringList interface {
-	Len() int
-	PushFront(string)
-	PushBack(string)
-	PopFront() (string, bool)
-	PopBack() (string, bool)
-	Contains(string) bool
-	RemoveByValue(string) int
-	Values() []string
-	Clear()
+func TestLists(t *testing.T) {
+	var l ForwardList[string]
+	_, ok := l.PopFront()
+	require.False(t, ok)
+	_, ok = l.PopBack()
+	require.False(t, ok)
+
+	l.PushFront("middle")
+	l.PushFront("front")
+	l.PushBack("end")
+	require.Equal(t, []string{"front", "middle", "end"}, l.Values())
+	require.True(t, l.Contains("middle"))
+	require.False(t, l.Contains("absent"))
+	value, ok := l.PopBack()
+	require.True(t, ok)
+	require.Equal(t, "end", value)
+	value, ok = l.PopFront()
+	require.True(t, ok)
+	require.Equal(t, "front", value)
+	value, ok = l.PopBack()
+	require.True(t, ok)
+	require.Equal(t, "middle", value)
+	require.Zero(t, l.Len())
+
+	for _, value := range []string{"x", "a", "x", "b", "x"} {
+		l.PushBack(value)
+	}
+	require.Equal(t, 3, l.RemoveByValue("x"))
+	require.Equal(t, []string{"a", "b"}, l.Values())
+	require.Zero(t, l.RemoveByValue("x"))
+	require.Equal(t, 1, l.RemoveByValue("a"))
+	require.Equal(t, 1, l.RemoveByValue("b"))
+	require.Zero(t, l.Len())
+	l.PushBack("again")
+	require.Equal(t, []string{"again"}, l.Values())
+	l.Clear()
+	require.Empty(t, l.Values())
 }
 
-func TestLists(t *testing.T) {
-	for _, test := range []struct {
-		name string
-		list stringList
-	}{
-		{"forward", &ForwardList[string]{}},
-		{"doubly linked", &List[string]{}},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			l := test.list
-			_, ok := l.PopFront()
-			require.False(t, ok)
-			_, ok = l.PopBack()
-			require.False(t, ok)
+func TestDoublyLinkedList(t *testing.T) {
+	var l List[string]
+	_, ok := l.RemoveFront()
+	require.False(t, ok)
+	_, ok = l.RemoveBack()
+	require.False(t, ok)
 
-			l.PushFront("middle")
-			l.PushFront("front")
-			l.PushBack("end")
-			require.Equal(t, []string{"front", "middle", "end"}, l.Values())
-			require.True(t, l.Contains("middle"))
-			require.False(t, l.Contains("absent"))
-			value, ok := l.PopBack()
-			require.True(t, ok)
-			require.Equal(t, "end", value)
-			value, ok = l.PopFront()
-			require.True(t, ok)
-			require.Equal(t, "front", value)
-			value, ok = l.PopBack()
-			require.True(t, ok)
-			require.Equal(t, "middle", value)
-			require.Zero(t, l.Len())
+	l.AddFront("middle")
+	l.AddFront("front")
+	l.AddBack("end")
+	require.Equal(t, []string{"front", "middle", "end"}, l.values())
+	require.True(t, l.Contain("middle"))
+	require.False(t, l.Contain("absent"))
+	value, ok := l.RemoveBack()
+	require.True(t, ok)
+	require.Equal(t, "end", value)
+	value, ok = l.RemoveFront()
+	require.True(t, ok)
+	require.Equal(t, "front", value)
+	value, ok = l.RemoveBack()
+	require.True(t, ok)
+	require.Equal(t, "middle", value)
+	require.Zero(t, l.size)
 
-			for _, value := range []string{"x", "a", "x", "b", "x"} {
-				l.PushBack(value)
-			}
-			require.Equal(t, 3, l.RemoveByValue("x"))
-			require.Equal(t, []string{"a", "b"}, l.Values())
-			require.Zero(t, l.RemoveByValue("x"))
-			require.Equal(t, 1, l.RemoveByValue("a"))
-			require.Equal(t, 1, l.RemoveByValue("b"))
-			require.Zero(t, l.Len())
-			l.PushBack("again")
-			require.Equal(t, []string{"again"}, l.Values())
-			l.Clear()
-			require.Empty(t, l.Values())
-		})
+	for _, value := range []string{"x", "a", "x", "b", "x"} {
+		l.AddBack(value)
 	}
+	require.Equal(t, 3, l.RemoveByValue("x"))
+	require.Equal(t, []string{"a", "b"}, l.values())
+	require.Zero(t, l.RemoveByValue("x"))
+	require.Equal(t, 1, l.RemoveByValue("a"))
+	require.Equal(t, 1, l.RemoveByValue("b"))
+	require.Zero(t, l.size)
+	l.AddBack("again")
+	require.Equal(t, []string{"again"}, l.values())
+	l.Clear()
+	require.Empty(t, l.values())
 }
 
 func TestForwardListNodeOperations(t *testing.T) {
@@ -140,39 +157,39 @@ func TestForwardListNodeOperations(t *testing.T) {
 
 func TestListNodeOperations(t *testing.T) {
 	var list, other List[int]
-	require.True(t, list.Empty())
-	require.Nil(t, list.Tail())
-	list.PushBack(2)
+	require.True(t, list.IsEmpty())
+	require.Nil(t, list.GetTail())
+	list.AddBack(2)
 	anchor := list.Find(2)
-	require.True(t, list.InsertBefore(anchor, 1))
-	require.True(t, list.InsertAfter(anchor, 3))
-	require.Same(t, anchor, list.Head().Next())
-	require.Same(t, anchor, list.Tail().Prev())
-	require.Equal(t, []int{1, 2, 3}, list.Values())
+	require.True(t, list.AddPre(anchor, 1))
+	require.True(t, list.AddPost(anchor, 3))
+	require.Same(t, anchor, list.GetHead().Next())
+	require.Same(t, anchor, list.GetTail().Prev())
+	require.Equal(t, []int{1, 2, 3}, list.values())
 
-	stale := list.Head()
-	value, ok := list.RemoveBefore(anchor)
+	stale := list.GetHead()
+	value, ok := list.RemovePre(anchor)
 	require.True(t, ok)
 	require.Equal(t, 1, value)
-	value, ok = list.RemoveAfter(anchor)
+	value, ok = list.RemovePost(anchor)
 	require.True(t, ok)
 	require.Equal(t, 3, value)
-	require.Same(t, list.Head(), list.Tail())
+	require.Same(t, list.GetHead(), list.GetTail())
 	require.Nil(t, anchor.Prev())
 	require.Nil(t, anchor.Next())
-	require.False(t, list.InsertAfter(stale, 4))
-	_, ok = list.RemoveAfter(anchor)
+	require.False(t, list.AddPost(stale, 4))
+	_, ok = list.RemovePost(anchor)
 	require.False(t, ok)
 
 	cloned := list.Clone()
-	cloned.Tail().SetValue(7)
+	cloned.GetTail().SetValue(7)
 	require.Equal(t, 2, anchor.Value())
-	other.PushBack(9)
-	require.False(t, list.InsertBefore(other.Tail(), 0))
+	other.AddBack(9)
+	require.False(t, list.AddPre(other.GetTail(), 0))
 	list.Swap(&other)
-	require.Equal(t, []int{9}, list.Values())
-	require.True(t, other.InsertBefore(anchor, 4))
-	require.Equal(t, 2, other.Len())
+	require.Equal(t, []int{9}, list.values())
+	require.True(t, other.AddPre(anchor, 4))
+	require.Equal(t, 2, other.size)
 	var out bytes.Buffer
 	require.NoError(t, other.Print(&out))
 	require.Equal(t, "DLL: 4 2 \n", out.String())

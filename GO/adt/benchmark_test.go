@@ -26,10 +26,10 @@ func BenchmarkStructures(b *testing.B) {
 			}
 			runtime.KeepAlive(list)
 		}},
-		{"List/PushBack", func(count int) {
+		{"List/AddBack", func(count int) {
 			var list List[int]
 			for i := 0; i < count; i++ {
-				list.PushBack(i)
+				list.AddBack(i)
 			}
 			runtime.KeepAlive(list)
 		}},

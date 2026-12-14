@@ -26,12 +26,12 @@ func TestSerialization(t *testing.T) {
 	var queue, queueRestored Queue[string]
 	for _, value := range values {
 		forward.PushBack(value)
-		list.PushBack(value)
+		list.AddBack(value)
 		stack.Push(value)
 		queue.Push(value)
 	}
 	forwardRestored.PushBack("stale")
-	listRestored.PushBack("stale")
+	listRestored.AddBack("stale")
 	stackRestored.Push("stale")
 	queueRestored.Push("stale")
 
@@ -54,7 +54,7 @@ func TestSerialization(t *testing.T) {
 	}{
 		{"array", array, arrayRestored, values, func() any { return arrayRestored.Values() }},
 		{"forward-list", &forward, &forwardRestored, values, func() any { return forwardRestored.Values() }},
-		{"list", &list, &listRestored, values, func() any { return listRestored.Values() }},
+		{"list", &list, &listRestored, values, func() any { return listRestored.values() }},
 		{"stack", &stack, &stackRestored, values, func() any { return stackRestored.Values() }},
 		{"queue", &queue, &queueRestored, values, func() any { return queueRestored.Values() }},
 		{"hash-table", &table, &tableRestored, table.Entries(), func() any { return tableRestored.Entries() }},
@@ -90,7 +90,7 @@ func TestSerialization(t *testing.T) {
 	first, ok := queueRestored.Pop()
 	require.True(t, ok)
 	require.Equal(t, values[0], first)
-	last, ok := listRestored.PopBack()
+	last, ok := listRestored.RemoveBack()
 	require.True(t, ok)
 	require.Equal(t, values[len(values)-1], last)
 	require.True(t, treeRestored.IsComplete())
